@@ -13,7 +13,7 @@ YAMAGL's external mod launcher support is for Honkai: Star Rail and XXMI-compati
 3. In YAMAGL's Honkai: Star Rail settings, under **External skin mod launcher**, choose `XXMI Launcher.exe` from that prefix.
 4. In XXMI, set the game to Honkai Star Rail and click install, (if it asks for Honkai Star Rail directory it should be somewhere in Z:)
 5. Go to XXMI settings set game launch type to Custom Launch and set launch commands to the one the app gives you under where you chose the XXMI exe.
-6. Add and enable a compatible mod inside Mods folder "Portable-XXMI/SRMI/Mods"
+6. Add and enable a compatible mod inside Mods folder "XXMI/SRMI/Mods"
 
 If you want to launch the game without XXMI, clear the external mod launcher setting in YAMAGL. This feature is experimental. Use mods at your own discretion and review the game publisher's rules before using them.
 
