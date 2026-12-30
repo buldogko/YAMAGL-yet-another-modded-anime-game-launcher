@@ -1,5 +1,5 @@
 import { WebSocket as RPC } from "libaria2-ts";
-import { log, sha256_16, wait, timeout } from "./utils";
+import { fileOrDirExists, log, sha256_16, wait, timeout } from "./utils";
 
 export async function createAria2({
   host,
@@ -54,7 +54,8 @@ export async function createAria2({
       if (status.status == "paused") {
         await rpc.unpause(gid);
       } else if (status.status == "complete") {
-        return;
+        if (await fileOrDirExists(options.absDst)) return;
+        await rpc.removeDownloadResult(gid);
       } else {
         throw new Error("FIXME: implmenet me (aria2.ts) " + status.status);
       }
