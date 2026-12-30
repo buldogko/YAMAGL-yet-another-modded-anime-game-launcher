@@ -13,8 +13,9 @@ YAMAGL's external mod launcher support is for Honkai: Star Rail and XXMI-compati
 1. Install and initialize the game and Wine environment in YAMAGL first.
 2. Download the XXMI portable package and extract it inside the Wine prefix, under `YAMAGL/hkrpgos/wine/drive_c` (create a folder there such as `XXMI`).
 3. In YAMAGL's Honkai: Star Rail settings, under **External skin mod launcher**, choose `XXMI Launcher.exe` from that prefix.
-4. In XXMI, set the game launch type to **Custom Launch**. Use the `cmd.exe /c "...config.bat"` command shown in YAMAGL's setting.
-5. Add and enable a compatible mod through XXMI using the mod author's install instructions, then launch the game through XXMI.
+4. In XXMI, set the game to Honkai Star Rail and click install, (if it asks for Honkai Star Rail directory it should be somewhere in Z:)
+5. Go to XXMI settings set game launch type to Custom Launch and set launch commands to the one the app gives you under where you chose the XXMI exe.
+6. Add and enable a compatible mod inside Mods folder "Portable-XXMI/SRMI/Mods"
 
 If you want to launch the game without XXMI, clear the external mod launcher setting in YAMAGL. This feature is experimental. Use mods at your own discretion and review the game publisher's rules before using them.
 
