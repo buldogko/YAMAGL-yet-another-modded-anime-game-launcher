@@ -8,7 +8,6 @@ import {
 import { Locale } from "@locale";
 import {
   rmrf_dangerously,
-  humanFileSize,
   tar_extract,
   removeFile,
   xattrRemove,
@@ -75,25 +74,52 @@ export async function createWineInstallProgram({
 
     try {
       if (!isOurRuntime) await rmrf_dangerously(wineAbsPrefix);
-      yield ["setStateText", "DOWNLOADING_ENVIRONMENT"];
-      for await (const progress of aria2.doStreamingDownload({
-        uri: targetDistro.remoteUrl,
-        absDst: wineTarPath,
-        checksum: targetDistro.checksum,
-      })) {
-        if (!isOurRuntime || progress.totalLength > BigInt(0)) {
-          yield [
-            "setProgress",
-            Number(
-              (progress.completedLength * BigInt(100)) / progress.totalLength
-            ),
-          ];
+      const expectedChecksum = targetDistro.checksum
+        ?.replace(/^sha-256=/i, "")
+        .toLowerCase();
+      let hasArchive = await fileOrDirExists(wineTarPath);
+      if (hasArchive && expectedChecksum) {
+        const { stdOut } = await exec([
+          "/usr/bin/shasum",
+          "-a",
+          "256",
+          wineTarPath,
+        ]);
+        const actualChecksum = stdOut.trim().split(/\s+/)[0].toLowerCase();
+        if (actualChecksum !== expectedChecksum) {
+          await removeFile(wineTarPath);
+          hasArchive = false;
         }
-        yield [
-          "setStateText",
-          "DOWNLOADING_ENVIRONMENT_SPEED",
-          `${humanFileSize(Number(progress.downloadSpeed))}`,
-        ];
+      }
+      if (!hasArchive) {
+        yield ["setStateText", "DOWNLOADING_ENVIRONMENT"];
+        await exec([
+          "/usr/bin/curl",
+          "--fail",
+          "--location",
+          "--retry",
+          "3",
+          "--continue-at",
+          "-",
+          "--output",
+          wineTarPath,
+          targetDistro.remoteUrl,
+        ]);
+      }
+      if (expectedChecksum) {
+        const { stdOut } = await exec([
+          "/usr/bin/shasum",
+          "-a",
+          "256",
+          wineTarPath,
+        ]);
+        const actualChecksum = stdOut.trim().split(/\s+/)[0].toLowerCase();
+        if (actualChecksum !== expectedChecksum) {
+          await removeFile(wineTarPath);
+          throw new Error(
+            "The Wine archive failed its SHA-256 check after download."
+          );
+        }
       }
       if (isOurRuntime) await verifyD3DMetalArchive(wineTarPath);
       yield ["setStateText", "EXTRACT_ENVIRONMENT"];
