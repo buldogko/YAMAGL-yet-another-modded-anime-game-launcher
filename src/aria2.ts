@@ -56,6 +56,14 @@ export async function createAria2({
       } else if (status.status == "complete") {
         if (await fileOrDirExists(options.absDst)) return;
         await rpc.removeDownloadResult(gid);
+        await rpc.addUri(options.uri, {
+          gid,
+          "max-connection-per-server": 16,
+          out: options.absDst,
+          continue: false,
+          "allow-overwrite": true,
+          ...(options.checksum ? { checksum: options.checksum } : {}),
+        });
       } else {
         throw new Error("FIXME: implmenet me (aria2.ts) " + status.status);
       }
