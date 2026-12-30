@@ -1,5 +1,5 @@
 import { WebSocket as RPC } from "libaria2-ts";
-import { fileOrDirExists, log, sha256_16, wait, timeout } from "./utils";
+import { log, wait, timeout } from "./utils";
 
 export async function createAria2({
   host,
@@ -48,39 +48,13 @@ export async function createAria2({
     absDst: string;
     checksum?: string;
   }) {
-    const gid = await sha256_16(`${options.uri}:${options.absDst}`);
-    try {
-      const status = await rpc.tellStatus(gid);
-      if (status.status == "paused") {
-        await rpc.unpause(gid);
-      } else if (status.status == "complete") {
-        if (await fileOrDirExists(options.absDst)) return;
-        await rpc.removeDownloadResult(gid);
-        await rpc.addUri(options.uri, {
-          gid,
-          "max-connection-per-server": 16,
-          out: options.absDst,
-          continue: false,
-          "allow-overwrite": true,
-          ...(options.checksum ? { checksum: options.checksum } : {}),
-        });
-      } else {
-        throw new Error("FIXME: implmenet me (aria2.ts) " + status.status);
-      }
-    } catch (e: unknown) {
-      if (typeof e == "object" && e != null && "code" in e && e["code"] == 1) {
-        await rpc.addUri(options.uri, {
-          gid,
-          "max-connection-per-server": 16,
-          out: options.absDst,
-          continue: false,
-          "allow-overwrite": true, // in case control file broken
-          ...(options.checksum ? { checksum: options.checksum } : {}),
-        });
-      } else {
-        throw e;
-      }
-    }
+    const gid = await rpc.addUri(options.uri, {
+      "max-connection-per-server": 16,
+      out: options.absDst,
+      continue: true,
+      "allow-overwrite": true,
+      ...(options.checksum ? { checksum: options.checksum } : {}),
+    });
     return yield* doStreaming(gid);
   }
 
