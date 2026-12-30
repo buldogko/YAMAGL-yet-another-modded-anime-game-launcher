@@ -4,8 +4,6 @@
 
 YAMAGL is a fork of [YAAGL](https://github.com/yaagl/yet-another-anime-game-launcher). It keeps the upstream launcher structure and adds experimental external skin-mod launcher support for Honkai: Star Rail.
 
-This repository contains source code only. It does not contain installed games, Wine prefixes, local mod files, logs, or personal launcher data.
-
 ## Installing skin mods (experimental)
 
 YAMAGL's external mod launcher support is for Honkai: Star Rail and XXMI-compatible mods. Mod compatibility varies; follow the instructions provided by each mod author.
