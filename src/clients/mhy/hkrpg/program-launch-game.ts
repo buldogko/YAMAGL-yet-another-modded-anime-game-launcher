@@ -12,6 +12,7 @@ import {
   log,
   exec,
   getKeyOrDefault,
+  fileOrDirExists,
   resolvePreferredMaxFrameRate,
 } from "@utils";
 import { Wine } from "@wine";
@@ -36,9 +37,11 @@ export async function* launchGameProgram({
   yield ["setUndeterminedProgress"];
   yield ["setStateText", "PATCHING"];
 
+  const modLauncherPath = config.hkrpgModLauncherPath?.trim();
   await fixWebview(wine, server);
   await wine.setProps(config);
-  if (wine.attributes.renderBackend == "dxmt") await wine.setNVExtension();
+  if (wine.attributes.renderBackend == "dxmt" && !modLauncherPath)
+    await wine.setNVExtension();
 
   const cmd = `@echo off
 cd "%~dp0"
@@ -89,39 +92,59 @@ cd /d "${wine.toWinePath(gameDir)}"
     }
 
     const preferredMaxFrameRate = await resolvePreferredMaxFrameRate(config);
-    await wine.exec2(
-      "cmd",
-      ["/c", `${wine.toWinePath(resolve("./config.bat"))}`],
-      {
-        MTL_HUD_ENABLED: config.metalHud ? "1" : "0",
-        WINEDLLOVERRIDES: "",
-        ...(wine.attributes.renderBackend == "dxmt"
-          ? {
-              WINEMSYNC: "1",
-              DXMT_LOG_PATH: yaaglDir,
-              DXMT_CONFIG: [
-                ...(preferredMaxFrameRate > 0
-                  ? [`d3d11.preferredMaxFrameRate=${preferredMaxFrameRate}`]
-                  : []),
-                "dxgi.customVendorId=10de",
-                "dxgi.customDeviceId=2684",
-              ].join(";"),
-              DXMT_CONFIG_FILE: join(yaaglDir, "dxmt.conf"),
-              DXMT_ENABLE_NVEXT: "1",
-              GST_PLUGIN_FEATURE_RANK: "atdec:MAX,avdec_h264:MAX",
-            }
-          : {
-              WINEESYNC: "1",
-            }),
-        ...(config.proxyEnabled
-          ? {
-              HTTP_PROXY: config.proxyHost,
-              HTTPS_PROXY: config.proxyHost,
-            }
-          : {}),
-      },
-      logfile
-    );
+    const launchEnv = {
+      MTL_HUD_ENABLED: config.metalHud ? "1" : "0",
+      WINEDLLOVERRIDES: "",
+      ...(wine.attributes.renderBackend == "dxmt"
+        ? {
+            WINEMSYNC: "1",
+            DXMT_LOG_PATH: yaaglDir,
+            DXMT_CONFIG: [
+              ...(preferredMaxFrameRate > 0
+                ? [`d3d11.preferredMaxFrameRate=${preferredMaxFrameRate}`]
+                : []),
+              ...(!modLauncherPath
+                ? ["dxgi.customVendorId=10de", "dxgi.customDeviceId=2684"]
+                : []),
+            ].join(";"),
+            DXMT_CONFIG_FILE: join(yaaglDir, "dxmt.conf"),
+            ...(!modLauncherPath ? { DXMT_ENABLE_NVEXT: "1" } : {}),
+            GST_PLUGIN_FEATURE_RANK: "atdec:MAX,avdec_h264:MAX",
+          }
+        : {
+            WINEESYNC: "1",
+          }),
+      ...(config.proxyEnabled
+        ? {
+            HTTP_PROXY: config.proxyHost,
+            HTTPS_PROXY: config.proxyHost,
+          }
+        : {}),
+    };
+    if (modLauncherPath) {
+      const prefixDrive = `${wine.prefix.replace(/\/$/, "")}/drive_c/`;
+      if (!modLauncherPath.startsWith(prefixDrive)) {
+        throw new Error(
+          "The mod launcher must be inside the active YAMAGL Wine prefix."
+        );
+      }
+      if (!(await fileOrDirExists(modLauncherPath))) {
+        throw new Error(
+          `The configured mod launcher was not found: ${modLauncherPath}`
+        );
+      }
+      const modLauncherWinePath = `C:\\${modLauncherPath
+        .slice(prefixDrive.length)
+        .replaceAll("/", "\\")}`;
+      await wine.exec2(modLauncherWinePath, [], launchEnv, logfile);
+    } else {
+      await wine.exec2(
+        "cmd",
+        ["/c", `${wine.toWinePath(resolve("./config.bat"))}`],
+        launchEnv,
+        logfile
+      );
+    }
     await wine.waitUntilServerOff();
   } catch (e: unknown) {
     // it seems game crashed?

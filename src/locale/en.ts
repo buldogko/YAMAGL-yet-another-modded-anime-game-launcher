@@ -90,8 +90,8 @@ export const en: typeof zh_CN = {
   SETTING_RESTART_TO_TAKE_EFFECT: "This will take effect after restart.",
   SETTING_OPEN_CMD: "Launch Wine Command Line Tool",
   SETTING_OPEN_GAME_INSTALL_DIR: "Open Game Install Directory",
-  SETTING_OPEN_YAAGL_DIR: "Open YAAGL Data Directory",
-  SETTING_YAAGL_VERSION: "YAAGL Version",
+  SETTING_OPEN_YAAGL_DIR: "Open YAMAGL Data Directory",
+  SETTING_YAAGL_VERSION: "YAMAGL Version",
 
   SETTING_FPS_UNLOCK: "Unlock FPS Limit",
   SETTING_FPS_UNLOCK_DEFAULT: "Disabled",
@@ -134,7 +134,7 @@ export const en: typeof zh_CN = {
   SETTING_TURN_ON_STEAM_PATCH: "Enable Steam Patch",
 
   UPDATE_PROMPT_IGNORE: "Ignore Update",
-  SETTING_CHECK_UPDATE: "Check for YAAGL Updates",
+  SETTING_CHECK_UPDATE: "Check for YAMAGL Updates",
   ALREADY_LATEST_VERSION: "You are already using the latest version.",
   D3DMETAL_LICENSE_TITLE: "Game Porting Toolkit {0} License agreement",
   D3DMETAL_LICENSE_LOADING: "Downloading and verifying the license…",
@@ -153,10 +153,10 @@ export const en: typeof zh_CN = {
   SETTING_APPLY_RECOMMENDED_SETTINGS: "Apply Recommended Settings",
   SETTING_RECOMMENDED_SETTINGS_APPLIED: "Recommended settings applied!",
   SETTING_RECOMMENDED_SETTINGS_APPLIED_DESC:
-    "Please close and restart Yaagl to apply changes.",
-  SETTING_UNINSTALL_YAAGL: "Uninstall Yaagl Completely",
+    "Please close and restart YAMAGL to apply changes.",
+  SETTING_UNINSTALL_YAAGL: "Uninstall YAMAGL Completely",
   SETTING_UNINSTALL_YAAGL_DESC:
-    "Are you sure you want to completely uninstall Yaagl? This will delete all configuration, Wine prefixes, and data. Your game files will NOT be deleted. Yaagl will close immediately and delete its data. Please remember to manually delete the Yaagl .app from your Applications folder afterwards.",
+    "Are you sure you want to completely uninstall YAMAGL? This will delete all configuration, Wine prefixes, and data. Your game files will NOT be deleted. YAMAGL will close immediately and delete its data. Please remember to manually delete the YAMAGL .app from your Applications folder afterwards.",
   SETUP_TITLE: "Initial Setup",
   SETUP_DESC:
     "Choose how you would like to configure the Wine environment before downloading.",

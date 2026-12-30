@@ -133,6 +133,9 @@ export async function createWineInstallProgram({
       yield ["setStateText", "CONFIGURING_ENVIRONMENT"];
 
       await addCertsToWine(wineBinaryDir);
+      // Some runtime archives contain read-only files. xattr needs write
+      // access to remove quarantine metadata from those files.
+      await exec(["/bin/chmod", "-R", "u+w", wineBinaryDir]);
       await xattrRemove("com.apple.quarantine", wineBinaryDir);
 
       yield ["setStateText", "CONFIGURING_ENVIRONMENT"];

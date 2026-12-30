@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/neutralinojs/neutralinojs/main/schemas/neutralino.config.schema.json",
-  "applicationId": "com.3shain.yaagl",
+  "applicationId": "com.yamagl.launcher",
   "version": "1.0.0",
   "defaultMode": "window",
   "port": 0,
@@ -25,7 +25,7 @@
   "globalVariables": {},
   "modes": {
     "window": {
-      "title": "Yet Another Anime Game Launcher",
+      "title": "Yet Another Modded Game Launcher",
       "width": 1280,
       "height": 730,
       "minWidth": 400,
@@ -42,7 +42,7 @@
     }
   },
   "cli": {
-    "binaryName": "Yaagl",
+    "binaryName": "YAMAGL",
     "resourcesPath": "/dist/",
     "extensionsPath": "/extensions/",
     "clientLibrary": "/dist/neutralino.js",

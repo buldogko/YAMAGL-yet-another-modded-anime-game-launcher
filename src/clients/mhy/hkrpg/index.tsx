@@ -18,6 +18,7 @@ import {
 import icon from "../../../icons/March7th.cr.png";
 import createPatchOff from "./config/patch-off";
 import createBlockNet from "./config/block-net";
+import createModLauncher from "./config/mod-launcher";
 
 export async function createHKRPGChannelClient({
   server,
@@ -68,9 +69,10 @@ export async function createHKRPGChannelClient({
     async createConfig(locale: Locale, config: Partial<Config>) {
       const [PO] = await createPatchOff({ locale, config });
       const [BN] = await createBlockNet({ locale, config });
+      const [ML] = await createModLauncher({ config, wine });
 
       return function () {
-        return ["Game Version: ", game.gameVersion(), <PO />, <BN />];
+        return ["Game Version: ", game.gameVersion(), <PO />, <BN />, <ML />];
       };
     },
   };
