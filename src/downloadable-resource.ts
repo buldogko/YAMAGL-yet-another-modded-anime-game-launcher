@@ -98,39 +98,62 @@ export async function* checkAndDownloadJadeite(
   const version = arm64
     ? `${CURRENT_JADEITE_VERSION}-arm64-ready`
     : CURRENT_JADEITE_VERSION;
-  if (version === (await getKeyOrDefault("installed_jadeite_version", ""))) {
+  const directory = resolve("./jadeite");
+  const executable = join(directory, "jadeite.exe");
+  if (
+    version === (await getKeyOrDefault("installed_jadeite_version", "")) &&
+    (await fileOrDirExists(executable))
+  ) {
     return;
   }
 
-  const directory = resolve("./jadeite");
   const sha256 = arm64
     ? "13f9877dd7bf54287e5860fb9211d8667a3bb1ee4263bb0c0c6559f41dcd647b"
     : "12d4c37b09d3e81640536fd68c2c62913fc4b4a90c0183e4dec845e4934a9858";
   const archive = join(directory, `${sha256}.zip`);
+  const archiveUrl = arm64
+    ? `https://web.aws.riverfog7.com/files/jadeite/v${version}.zip`
+    : `https://codeberg.org/mkrsym1/jadeite/releases/download/v${version}/v${version}.zip`;
   await mkdirp(directory);
-  yield ["setStateText", "DOWNLOADING_ENVIRONMENT"];
-  for await (const progress of aria2.doStreamingDownload({
-    uri: arm64
-      ? `https://web.aws.riverfog7.com/files/jadeite/v${version}.zip`
-      : `https://codeberg.org/mkrsym1/jadeite/releases/download/v${version}/v${version}.zip`,
-    checksum: `sha-256=${sha256}`,
-    absDst: archive,
-  })) {
-    yield [
-      "setProgress",
-      Number((progress.completedLength * BigInt(100)) / progress.totalLength),
-    ];
-    yield [
-      "setStateText",
-      "DOWNLOADING_ENVIRONMENT_SPEED",
-      `${humanFileSize(Number(progress.downloadSpeed))}`,
-    ];
+  let hasArchive = await fileOrDirExists(archive);
+  if (hasArchive) {
+    const { stdOut } = await exec(["/usr/bin/shasum", "-a", "256", archive]);
+    const actualChecksum = stdOut.trim().split(/\s+/)[0].toLowerCase();
+    if (actualChecksum !== sha256) {
+      await removeFile(archive);
+      hasArchive = false;
+    }
+  }
+  if (!hasArchive) {
+    yield ["setStateText", "DOWNLOADING_ENVIRONMENT"];
+    await exec([
+      "/usr/bin/curl",
+      "--fail",
+      "--location",
+      "--retry",
+      "3",
+      "--continue-at",
+      "-",
+      "--output",
+      archive,
+      archiveUrl,
+    ]);
+  }
+  const { stdOut } = await exec(["/usr/bin/shasum", "-a", "256", archive]);
+  const actualChecksum = stdOut.trim().split(/\s+/)[0].toLowerCase();
+  if (actualChecksum !== sha256) {
+    await removeFile(archive);
+    throw new Error("The Jadeite archive failed its SHA-256 check.");
   }
 
   await setKey("installed_jadeite_version", "installing");
   for await (const [dec, total] of doStreamUnzip(archive, directory)) {
     yield ["setProgress", (dec / total) * 100];
   }
+  if (!(await fileOrDirExists(executable))) {
+    throw new Error("Jadeite extraction finished without jadeite.exe.");
+  }
+  await removeFile(archive);
   await setKey("installed_jadeite_version", version);
 }
 
