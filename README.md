@@ -1,4 +1,4 @@
-# YAMAGL — Yet Another Modded Game Launcher
+# YAMAGL — Yet Another Modded Anime Game Launcher
 
 YAMAGL is a fork of [YAAGL](https://github.com/yaagl/yet-another-anime-game-launcher). It keeps the upstream launcher structure and adds experimental external skin-mod launcher support for Honkai: Star Rail.
 
