@@ -25,6 +25,10 @@ export async function createAria2({
       if (status.status == "complete") {
         break;
       }
+      if (status.status == "paused") {
+        await rpc.unpause(gid);
+        continue;
+      }
       if (status.status == "error") {
         const errorDetail =
           status.errorMessage ||
