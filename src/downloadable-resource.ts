@@ -156,21 +156,41 @@ export async function* checkAndDownloadDXMT(aria2: Aria2): CommonUpdateProgram {
   const directory = resolve("./dxmt");
   const archiveName = `dxmt-${DXMT_TAG}.tar.gz`;
   const archivePath = resolve(archiveName);
-  yield ["setStateText", "DOWNLOADING_ENVIRONMENT"];
-  for await (const progress of aria2.doStreamingDownload({
-    uri: `https://github.com/3Shain/dxmt/releases/download/${DXMT_TAG}/${archiveName}`,
-    absDst: archivePath,
-    checksum: `sha-256=${DXMT_SHA256}`,
-  })) {
-    yield [
-      "setProgress",
-      Number((progress.completedLength * BigInt(100)) / progress.totalLength),
-    ];
-    yield [
-      "setStateText",
-      "DOWNLOADING_ENVIRONMENT_SPEED",
-      `${humanFileSize(Number(progress.downloadSpeed))}`,
-    ];
+  const archiveUrl = `https://github.com/3Shain/dxmt/releases/download/${DXMT_TAG}/${archiveName}`;
+  let hasArchive = await fileOrDirExists(archivePath);
+  if (hasArchive) {
+    const { stdOut } = await exec([
+      "/usr/bin/shasum",
+      "-a",
+      "256",
+      archivePath,
+    ]);
+    const actualChecksum = stdOut.trim().split(/\s+/)[0].toLowerCase();
+    if (actualChecksum !== DXMT_SHA256) {
+      await removeFile(archivePath);
+      hasArchive = false;
+    }
+  }
+  if (!hasArchive) {
+    yield ["setStateText", "DOWNLOADING_ENVIRONMENT"];
+    await exec([
+      "/usr/bin/curl",
+      "--fail",
+      "--location",
+      "--retry",
+      "3",
+      "--continue-at",
+      "-",
+      "--output",
+      archivePath,
+      archiveUrl,
+    ]);
+  }
+  const { stdOut } = await exec(["/usr/bin/shasum", "-a", "256", archivePath]);
+  const actualChecksum = stdOut.trim().split(/\s+/)[0].toLowerCase();
+  if (actualChecksum !== DXMT_SHA256) {
+    await removeFile(archivePath);
+    throw new Error("The DXMT archive failed its SHA-256 check.");
   }
 
   yield ["setStateText", "EXTRACT_ENVIRONMENT"];
