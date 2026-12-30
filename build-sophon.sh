@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-sophon_build=(--package-path vendor/SophonClientv3 -c release --product SophonCLI --arch arm64 --arch x86_64)
+sophon_build=(--package-path vendor/SophonClientv3 -c release --product SophonCLI --arch arm64)
 swift build "${sophon_build[@]}"
 sophon_bin="$(swift build "${sophon_build[@]}" --show-bin-path)"
 sophon_dist="$PWD/sidecar/sophon"
